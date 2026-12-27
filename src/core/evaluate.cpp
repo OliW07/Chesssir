@@ -1,8 +1,8 @@
 #include "evaluate.h"
 
-#include "Types.h"
 #include "board.h"
 #include "precompute.h"
+#include "types.h"
 
 int generateFullEval(Board& board) {
     int eval = 0;

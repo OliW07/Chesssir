@@ -5,7 +5,7 @@
 #include <utility>
 #include <vector>
 
-#include "utils/Types.h"
+#include "utils/types.h"
 
 Move convertAlgebraicNotationToMove(const std::string& notation) {
     if (notation.length() < 4 || notation.length() > 5)

@@ -3,8 +3,8 @@
 #include <array>
 #include <cstdint>
 
-#include "Types.h"
 #include "enumArray.h"
+#include "types.h"
 
 namespace precomputedData {
 

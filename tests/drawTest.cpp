@@ -2,8 +2,8 @@
 
 #include <iostream>
 
-#include "Types.h"
 #include "board.h"
+#include "types.h"
 
 struct DrawPosition {
     std::string fen{};

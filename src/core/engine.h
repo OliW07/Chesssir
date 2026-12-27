@@ -3,8 +3,8 @@
 #include <atomic>
 #include <chrono>
 
-#include "Types.h"
 #include "transpositionTable.h"
+#include "types.h"
 
 class Game;
 

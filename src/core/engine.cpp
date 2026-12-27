@@ -6,9 +6,9 @@
 #include <cmath>
 #include <cstdlib>
 
-#include "Types.h"
 #include "board.h"
 #include "log.h"
+#include "types.h"
 
 Move Engine::search() {
     startTime = std::chrono::steady_clock::now();

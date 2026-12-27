@@ -7,11 +7,11 @@
 #include <string>
 #include <utility>
 
-#include "Types.h"
 #include "bitops.h"
 #include "evaluate.h"
 #include "fenHelper.h"
 #include "precompute.h"
+#include "types.h"
 #include "zobrist.h"
 
 using namespace precomputedData;

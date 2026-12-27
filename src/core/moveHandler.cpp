@@ -1,9 +1,9 @@
 #include <cstdint>
 
-#include "Types.h"
 #include "board.h"
 #include "evaluate.h"
 #include "precompute.h"
+#include "types.h"
 #include "zobrist.h"
 
 extern ZobristKeys Zobrist;

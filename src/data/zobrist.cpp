@@ -2,8 +2,8 @@
 
 #include <random>
 
-#include "Types.h"
 #include "board.h"
+#include "types.h"
 
 const ZobristKeys& getZobristKeys() {
     static const ZobristKeys keys = [] {

@@ -2,8 +2,8 @@
 
 #include <memory>
 
-#include "Types.h"
 #include "bitops.h"
+#include "types.h"
 
 enum class NodeType : uint8_t { Exact, Upperbound, Lowerbound };
 

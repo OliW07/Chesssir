@@ -2,11 +2,11 @@
 
 #include <stdexcept>
 
-#include "Types.h"
 #include "bitops.h"
 #include "board.h"
 #include "moveGenerator.h"
 #include "precompute.h"
+#include "types.h"
 
 using namespace precomputedData;
 using namespace ChessEngine::Utils;

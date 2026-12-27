@@ -1,7 +1,7 @@
 #pragma once
 
-#include <Types.h>
 #include <enumArray.h>
+#include <types.h>
 
 #include <cstdint>
 

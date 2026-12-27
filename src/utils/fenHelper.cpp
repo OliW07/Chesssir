@@ -3,7 +3,7 @@
 #include <cctype>
 #include <sstream>
 
-#include "Types.h"
+#include "types.h"
 
 void parseFenString(std::string fen, BoardState& state) {
     uint64_t boardIndex = 56;

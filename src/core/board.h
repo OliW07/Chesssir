@@ -3,10 +3,10 @@
 #include <cstdint>
 #include <type_traits>
 
-#include "Types.h"
 #include "attackHandler.h"
 #include "engine.h"
 #include "moveGenerator.h"
+#include "types.h"
 
 struct SavedData {
     uint64_t zhash{};

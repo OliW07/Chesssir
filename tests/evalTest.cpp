@@ -1,8 +1,8 @@
 #include <gtest/gtest.h>
 
-#include "Types.h"
 #include "board.h"
 #include "evaluate.h"
+#include "types.h"
 
 struct Position {
     std::string fen{};

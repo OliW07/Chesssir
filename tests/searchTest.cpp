@@ -1,8 +1,8 @@
 #include <gtest/gtest.h>
 
-#include "Types.h"
 #include "board.h"
 #include "engine.h"
+#include "types.h"
 
 struct Puzzle {
     std::string fen{};

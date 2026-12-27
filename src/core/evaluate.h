@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Types.h"
 #include "board.h"
 #include "enumArray.h"
+#include "types.h"
 
 void setFullEval(Board& board);
 

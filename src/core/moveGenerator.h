@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Types.h"
 #include "attackHandler.h"
+#include "types.h"
 
 class Board;
 class Game;
