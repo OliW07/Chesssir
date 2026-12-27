@@ -7,21 +7,32 @@
 #include "enumArray.h"
 
 namespace precomputedData {
-// TODO this is utter slop, use enum array
-extern uint64_t knightMoves[64];
-extern uint64_t kingMoves[64];
-extern uint64_t queenMoves[64];
-extern uint64_t rookMoves[64];
-extern uint64_t bishopMoves[64];
-extern uint64_t whitePawnMoves[64];
-extern uint64_t blackPawnMoves[64];
-extern uint64_t whitePawnAttacks[64];
-extern uint64_t blackPawnAttacks[64];
-extern EnumArray<uint64_t[64], RaysDirection, 8> rays;
 
 using PieceSquareTable = std::array<int16_t, 64>;
 using PieceSquareTables = EnumArray<PieceSquareTable, Piece, PieceCount>;
-static constexpr inline EnumArray<PieceSquareTables, GameProgression, 2> pieceSquareTable = [] {
+
+constexpr std::array<uint64_t, 8> rankMasks = {
+    0x00000000000000FFULL,  // 1
+    0x000000000000FF00ULL,  // 2
+    0x0000000000FF0000ULL,  // 3
+    0x00000000FF000000ULL,  // 4
+    0x000000FF00000000ULL,  // 5
+    0x0000FF0000000000ULL,  // 6
+    0x00FF000000000000ULL,  // 7
+    0xFF00000000000000ULL,  // 8
+};
+
+constexpr std::array<uint64_t, 8> fileMasks = {
+    0x0101010101010101ULL,  // A
+    0x0202020202020202ULL,  // B
+    0x0404040404040404ULL,  // C
+    0x0808080808080808ULL,  // D
+    0x1010101010101010ULL,  // E
+    0x2020202020202020ULL,  // F
+    0x4040404040404040ULL,  // G
+    0x8080808080808080ULL   // H
+};
+constexpr EnumArray<PieceSquareTables, GameProgression, 2> pieceSquareTable = [] {
     EnumArray<PieceSquareTables, GameProgression, 2> tables{};
 
     tables[GameProgression::Early][Piece::Pawn] = tables[GameProgression::Late][Piece::Pawn] = {
@@ -61,22 +72,129 @@ static constexpr inline EnumArray<PieceSquareTables, GameProgression, 2> pieceSq
     return tables;
 }();
 
-constexpr std::array<uint64_t, 8> rankMasks = {0x00000000000000FF, 0x000000000000FF00, 0x0000000000FF0000,
-                                               0x00000000FF000000, 0x000000FF00000000, 0x0000FF0000000000,
-                                               0x00FF000000000000, 0xFF00000000000000};
+constexpr EnumArray<uint64_t[64], RaysDirection, 8> rays = [] {
+    EnumArray<uint64_t[64], RaysDirection, 8> res{};
+    for (Square square = 0; square < 64; ++square) {
+        for (RaysDirection direction : ALL_DIRECTIONS) {
+            Square current = square;
+            const int offset = DIRECTION_OFFSETS[direction];
+            uint64_t bitboard{};
+
+            auto hitEdgeOfBoard = [direction](Square location) {
+                int row = convertLocationToRows(location), col = convertLocationToColumns(location);
+                return (direction == RaysDirection::North && row == 7) ||
+                       (direction == RaysDirection::South && row == 0) ||
+                       (direction == RaysDirection::East && col == 7) ||
+                       (direction == RaysDirection::West && col == 0) ||
+                       (direction == RaysDirection::NorthEast && (row == 7 || col == 7)) ||
+                       (direction == RaysDirection::NorthWest && (row == 7 || col == 0)) ||
+                       (direction == RaysDirection::SouthEast && (row == 0 || col == 7)) ||
+                       (direction == RaysDirection::SouthWest && (row == 0 || col == 0));
+            };
+
+            while (!hitEdgeOfBoard(current)) {
+                current += offset;
+                bitboard |= (1ULL);
+            }
+
+            res[direction][square] = bitboard;
+        }
+    }
+    return res;
+}();
+
+constexpr uint64_t generateKnightMoves(const Square square) {
+    const int offsets[8] = {6, 10, 15, 17, -6, -10, -15, -17};
+    uint64_t moves{};
+
+    for (const int move : offsets) {
+        int newLocation = square + move;
+
+        // Check if the new location is on the board, before running helper functions
+
+        if (newLocation < 0 || newLocation > 63)
+            continue;
+
+        int columnDifference = abs(convertLocationToColumns(square) - convertLocationToColumns(newLocation));
+        int rowDifference = abs(convertLocationToRows(square) - convertLocationToRows(newLocation));
+
+        // Check the knight moves in an L shape
+
+        if (!((columnDifference == 1 && rowDifference == 2) || (columnDifference == 2 && rowDifference == 1))) {
+            continue;
+        }
+
+        moves |= (1ULL << newLocation);
+    }
+
+    return moves;
+}
+
+constexpr uint64_t generateKingMoves(const Square square) {
+    const int offsets[8] = {1, 7, 8, 9, -1, -7, -8, -9};
+    uint64_t moves{};
+
+    for (const int move : offsets) {
+        int newLocation = square + move;
+
+        // Check if the new location is on the board, before running helper functions
+
+        if (newLocation < 0 || newLocation > 63)
+            continue;
+
+        int columnDifference = abs(convertLocationToColumns(square) - convertLocationToColumns(newLocation));
+        int rowDifference = abs(convertLocationToRows(square) - convertLocationToRows(newLocation));
+
+        // Check the king does not wrap around the board
+
+        if ((columnDifference > 1) || (rowDifference > 1))
+            continue;
+
+        moves |= (1ULL << newLocation);
+    }
+
+    return moves;
+}
+
+constexpr uint64_t generateBishopMoves(const Square square) {
+    uint64_t moves{};
+    for (const RaysDirection direction : DIAGONAL_DIRECTIONS) {
+        moves |= precomputedData::rays[direction][square];
+    }
+    return moves;
+}
+
+constexpr uint64_t generateRookMoves(const Square square) {
+    uint64_t moves{};
+    for (const RaysDirection direction : ORTHOGONAL_DIRECTIONS) {
+        moves |= precomputedData::rays[direction][square];
+    }
+    return moves;
+}
+
+constexpr uint64_t generateQueenMoves(const Square square) {
+    return generateBishopMoves(square) | generateRookMoves(square);
+}
+
+constexpr uint64_t generatePawnAttacks(const Square square, Colour colour) {
+    uint64_t moves{};
+    uint64_t mask = 1ULL << square;
+    assert(!(mask & rankMasks[0] & rankMasks[7]));
+    if (!(mask & fileMasks[0]))
+        moves |= colour == Colour::White ? mask << 7 : mask >> 9;
+    if (!(mask & fileMasks[7]))
+        moves |= colour == Colour::White ? mask << 9 : mask >> 7;
+    return moves;
+}
+
+constexpr uint64_t generatePawnPushes(const Square square, Colour colour) {
+    uint64_t bitboard = 1ULL << square;
+    return generatePawnPushes(bitboard, colour);
+}
+
+constexpr uint64_t generatePawnPushes(const uint64_t pawnBitboard, Colour colour) {
+    return colour == Colour::White ? (pawnBitboard << 8) & (pawnBitboard & rankMasks[1]) << 16
+                                   : (pawnBitboard >> 8) & (pawnBitboard & rankMasks[6]) >> 16;
+}
+
 }  // namespace precomputedData
-
-constexpr Square mirrorSquare(int square) {
-    return square ^ 56;
-}
-
-void precomputeBitBoardMoves();
-
-inline int16_t evaluatePieceSquare(Piece pieceType, Square square, Colour colour, GameProgression progression) {
-    const bool isWhite = colour == Colour::White;
-    Square relativeSquare = isWhite ? square : mirrorSquare(square);
-
-    int16_t value = precomputedData::pieceSquareTable[progression][pieceType][relativeSquare];
-
-    return isWhite ? value : -value;
-}

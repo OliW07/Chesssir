@@ -6,31 +6,6 @@
 #include <vector>
 
 #include "utils/Types.h"
-#include "utils/bitops.h"
-
-using namespace ChessEngine::Utils;
-
-int convertNotationToInt(const std::string& notation) {
-    int file = static_cast<int>(notation[0] - 'a');
-    int rank = static_cast<int>(notation[1] - '0');
-
-    if ((file > 7) || (file < 0) || (rank > 8) || (rank < 1)) {
-        throw std::runtime_error("Notation " + notation + "is out of range ");
-    }
-
-    return (file + (rank - 1) * 8);
-}
-
-int convertLocationToRows(const int location) {
-    if (location < 0 || location > 63) {
-        throw std::runtime_error("Location is out of range");
-    }
-    return location / 8;
-}
-
-int countOnes(uint64_t state) {
-    return popcount64(state);
-}
 
 Move convertAlgebraicNotationToMove(const std::string& notation) {
     if (notation.length() < 4 || notation.length() > 5)
@@ -118,7 +93,7 @@ void PieceList::movePiece(int to, int from, Colour colour) {
 std::vector<int> getLocationsFromBitBoard(uint64_t bitBoard) {
     std::vector<int> locations = {};
     while (bitBoard) {
-        int location = ctz64(bitBoard);
+        int location = ChessEngine::Utils::ctz64(bitBoard);
         locations.push_back(location);
 
         // Toggle the bit off
@@ -180,17 +155,10 @@ std::string convertMoveToAlgebraicNotation(Move move) {
     return result;
 }
 
-int convertLocationToColumns(const int location) {
-    if (location < 0 || location > 63) {
-        throw std::runtime_error("Location " + std::to_string(location) + " is out of range");
-    }
-    return location % 8;
-}
-
 bool onlyOnePiece(uint64_t state) {
     if (state == 0)
         return false;
-    return (ctz64(state) + clz64(state) == 63);
+    return (ChessEngine::Utils::ctz64(state) + ChessEngine::Utils::clz64(state) == 63);
 }
 
 bool squareInBounds(Square square) {

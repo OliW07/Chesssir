@@ -17,37 +17,6 @@
 using namespace precomputedData;
 using namespace ChessEngine::Utils;
 
-void Board::init() {
-    precomputeBitBoardMoves();
-}
-
-uint64_t Board::getFriendlyPieces(Square square) {
-    return state.occupancy(getColour(square));
-}
-
-uint64_t Board::getKingLocation(Colour colour) {
-    return ctz64(state.bitboards(colour, Piece::King));
-}
-
-uint64_t Board::getEnemyPieces(Square square) {
-    return state.occupancy(invertColour(getColour(square)));
-}
-
-uint64_t Board::getRay(Square square1, Square square2) {
-    RaysDirection direction = squaresToDirection(square1, square2);
-
-    uint64_t ray = rays[direction][square1];
-
-    ray &= ~rays[direction][square2];
-
-    return ray;
-}
-
-uint64_t* Board::getBitBoardFromPiece(Piece pieceType, Colour colour) {
-    uint64_t* pieceBitBoard = nullptr;
-    return &state.bitboards(colour, pieceType);
-}
-
 void Board::resetPosition() {
     BoardState newState;
     state = newState;

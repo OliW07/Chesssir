@@ -20,7 +20,6 @@ struct SavedData {
 
 class Board {
     public:
-    Board() { init(); };
     BoardState state;
     bool enginePlaysWhite{};
     int historyIndex = 0;

@@ -59,4 +59,5 @@ class MoveGenerator {
     MoveList getAllCaptures();
 };
 
+constexpr uint64_t generatePawnMoves(const uint64_t pawnBitboard, Colour colour);
 void setCaptureScore(Move& move, Board& board);

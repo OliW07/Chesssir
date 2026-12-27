@@ -8,7 +8,7 @@ void setFullEval(Board& board);
 
 int generateFullEval(Board& board);
 
-static inline constexpr EnumArray<int, Piece, PieceCount> PieceValues = [] {
+constexpr EnumArray<int, Piece, PieceCount> PieceValues = [] {
     EnumArray<int, Piece, PieceCount> values{};
 
     values[Piece::Pawn] = 100;
@@ -20,3 +20,12 @@ static inline constexpr EnumArray<int, Piece, PieceCount> PieceValues = [] {
 
     return values;
 }();
+
+constexpr int16_t evaluatePieceSquare(Piece pieceType, Square square, Colour colour, GameProgression progression) {
+    const bool isWhite = colour == Colour::White;
+    Square relativeSquare = isWhite ? square : mirrorSquare(square);
+
+    int16_t value = precomputedData::pieceSquareTable[progression][pieceType][relativeSquare];
+
+    return isWhite ? value : -value;
+}
