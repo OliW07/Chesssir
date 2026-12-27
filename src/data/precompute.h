@@ -115,8 +115,8 @@ constexpr uint64_t generateKnightMoves(const Square square) {
         if (newLocation < 0 || newLocation > 63)
             continue;
 
-        int columnDifference = abs(convertLocationToColumns(square) - convertLocationToColumns(newLocation));
-        int rowDifference = abs(convertLocationToRows(square) - convertLocationToRows(newLocation));
+        int columnDifference = std::abs(convertLocationToColumns(square) - convertLocationToColumns(newLocation));
+        int rowDifference = std::abs(convertLocationToRows(square) - convertLocationToRows(newLocation));
 
         // Check the knight moves in an L shape
 
@@ -142,8 +142,8 @@ constexpr uint64_t generateKingMoves(const Square square) {
         if (newLocation < 0 || newLocation > 63)
             continue;
 
-        int columnDifference = abs(convertLocationToColumns(square) - convertLocationToColumns(newLocation));
-        int rowDifference = abs(convertLocationToRows(square) - convertLocationToRows(newLocation));
+        int columnDifference = std::abs(convertLocationToColumns(square) - convertLocationToColumns(newLocation));
+        int rowDifference = std::abs(convertLocationToRows(square) - convertLocationToRows(newLocation));
 
         // Check the king does not wrap around the board
 
@@ -176,25 +176,24 @@ constexpr uint64_t generateQueenMoves(const Square square) {
     return generateBishopMoves(square) | generateRookMoves(square);
 }
 
-constexpr uint64_t generatePawnAttacks(const Square square, Colour colour) {
-    uint64_t moves{};
-    uint64_t mask = 1ULL << square;
-    assert(!(mask & rankMasks[0] & rankMasks[7]));
-    if (!(mask & fileMasks[0]))
-        moves |= colour == Colour::White ? mask << 7 : mask >> 9;
-    if (!(mask & fileMasks[7]))
-        moves |= colour == Colour::White ? mask << 9 : mask >> 7;
-    return moves;
+constexpr uint64_t generatePawnAttacks(const uint64_t bitboard, Colour colour) {
+    assert(!(bitboard & rankMasks[0] & rankMasks[7]));
+    return colour == Colour::White ? ((bitboard & ~fileMasks[0]) << 9) & ((bitboard & ~fileMasks[7]) << 7)
+                                   : ((bitboard & ~fileMasks[0]) >> 7) & ((bitboard & ~fileMasks[7]) >> 9);
 }
 
-constexpr uint64_t generatePawnPushes(const Square square, Colour colour) {
-    uint64_t bitboard = 1ULL << square;
-    return generatePawnPushes(bitboard, colour);
+constexpr uint64_t generatePawnAttacks(const Square square, Colour colour) {
+    return generatePawnAttacks((uint64_t)(1ULL << square), colour);
 }
 
 constexpr uint64_t generatePawnPushes(const uint64_t pawnBitboard, Colour colour) {
     return colour == Colour::White ? (pawnBitboard << 8) & (pawnBitboard & rankMasks[1]) << 16
                                    : (pawnBitboard >> 8) & (pawnBitboard & rankMasks[6]) >> 16;
+}
+
+constexpr uint64_t generatePawnPushes(const Square square, Colour colour) {
+    uint64_t bitboard = 1ULL << square;
+    return generatePawnPushes(bitboard, colour);
 }
 
 }  // namespace precomputedData

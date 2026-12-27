@@ -19,6 +19,8 @@ class AttackTables {
     static const MoveTables tables;
 };
 
+constexpr AttackTables attackTables{};
+
 constexpr uint64_t AttackTables::operator[](Colour colour, Piece piece, Square square) const {
     if (piece == Piece::Pawn)
         return tables.pawnAttacks[colour][square];

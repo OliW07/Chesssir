@@ -2,7 +2,9 @@
 
 #include "board.h"
 #include "enumArray.h"
+#include "precompute.h"
 #include "types.h"
+#include "utils.h"
 
 void setFullEval(Board& board);
 

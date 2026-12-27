@@ -22,6 +22,5 @@ class AttackHandler {
     uint64_t getAttacks(const Square square);
     uint64_t getPawnAttackers(Square square, Colour attackingColour);
     uint64_t getAttackers(Square square, Colour attackingColour);
-    uint64_t pawnControlledSquare(Colour controllingColour);
     uint64_t getPinnedPieces(Colour colour, bool includeEnemies = false);
 };

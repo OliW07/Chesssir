@@ -32,7 +32,6 @@ add_library(core
     src/utils/fenHelper.cpp
     src/utils/uci.cpp
     src/utils/log.cpp
-    src/data/precomputeBitBoards.cpp
     src/data/zobrist.cpp
     tools/debug.cpp
     tools/perft.cpp

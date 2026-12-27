@@ -2,6 +2,7 @@
 
 #include <stdexcept>
 
+#include "attackTables.h"
 #include "bitops.h"
 #include "board.h"
 #include "evaluate.h"
@@ -16,16 +17,17 @@ uint64_t MoveGenerator::getPseudoLegalMoves(const Square square) {
         return 0ULL;
 
     uint64_t pseudoLegalMoves = game.attackHandler.getAttacks(square);
-    bool isWhite = game.board.getColour(square) == Colour::White;
+    const Colour colour = game.board.getColour(square);
+    const bool isWhite = colour == Colour::White;
 
     Piece pieceType = game.board.getPiece(square);
 
     // Add (non attack) pawn moves
     if (pieceType == Piece::Pawn) {
-        uint64_t* pawnMoves = isWhite ? &whitePawnMoves[square] : &blackPawnMoves[square];
+        uint64_t pawnMoves = attackTables[colour, Piece::Pawn, square];
 
         // Pawns can't move onto their own pieces or friendly pieces
-        pseudoLegalMoves |= (*pawnMoves & ~game.board.state.occupancy(Colour::Both));
+        pseudoLegalMoves |= (pawnMoves & ~game.board.state.occupancy(Colour::Both));
 
         int oneStepIndex = isWhite ? square + 8 : square - 8;
 

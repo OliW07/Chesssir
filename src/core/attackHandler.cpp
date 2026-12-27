@@ -1,7 +1,9 @@
 #include "attackHandler.h"
 
+#include <cstdint>
 #include <stdexcept>
 
+#include "attackTables.h"
 #include "bitops.h"
 #include "board.h"
 #include "moveGenerator.h"
@@ -12,48 +14,17 @@ using namespace precomputedData;
 using namespace ChessEngine::Utils;
 
 uint64_t AttackHandler::getAttacks(const Square square) {
-    uint64_t PieceAttacks = 0ULL;
-    uint64_t target = 1ULL << square;
-
     if (game.board.isSquareEmpty(square))
         return 0ULL;
 
-    Piece pieceType = game.board.getPiece(square);
+    Piece piece = game.board.getPiece(square);
     Colour colour = game.board.getColour(square);
-
-    switch (pieceType) {
-        case Piece::Pawn:
-            PieceAttacks =
-                game.board.getColour(square) == Colour::White ? whitePawnAttacks[square] : blackPawnAttacks[square];
-            // The pawn can only attack (diagonally) is there is an enemy piece there
-            PieceAttacks &= game.board.state.occupancy(invertColour(colour));
-            break;
-        case Piece::Knight:
-            PieceAttacks = knightMoves[square];
-            break;
-        case Piece::Bishop:
-            PieceAttacks = bishopMoves[square];
-            break;
-        case Piece::Rook:
-            PieceAttacks = rookMoves[square];
-            break;
-        case Piece::King:
-            PieceAttacks = kingMoves[square];
-            break;
-        case Piece::Queen:
-            PieceAttacks = queenMoves[square];
-            break;
-        default:
-            throw std::runtime_error("Invalid piecetype: ");
-            break;
-    }
-
-    // Find which piece is at the position
+    uint64_t PieceAttacks = attackTables[colour, piece, square];
 
     uint64_t blockingRays = 0ULL;
     uint64_t blockers = PieceAttacks & game.board.state.occupancy(Colour::Both);
 
-    for (RaysDirection direction : SLIDING_DIRECTIONS(pieceType)) {
+    for (RaysDirection direction : SLIDING_DIRECTIONS(piece)) {
         if (!blockers)
             break;
 
@@ -72,7 +43,7 @@ uint64_t AttackHandler::getAttacks(const Square square) {
 
     uint64_t attacks = (PieceAttacks) & (~game.board.getFriendlyPieces(square)) & (~blockingRays);
 
-    if (pieceType == Piece::Pawn && game.board.state.enPassantSquare != -1) {
+    if (piece == Piece::Pawn && game.board.state.enPassantSquare != -1) {
         bool pieceWraps = pieceWrapsTheBoard(game.board.state.enPassantSquare, square);
 
         // The pawn must be diagonally next to the enpassant square to move there
@@ -109,7 +80,8 @@ uint64_t AttackHandler::getAttackers(Square square, Colour attackingColour) {
     uint64_t attackers = 0ULL;
 
     attackers |= getPawnAttackers(square, attackingColour);
-    attackers |= knightMoves[square] & game.board.state.bitboards(attackingColour, Piece::Knight);
+    attackers |= attackTables[attackingColour, Piece::Knight, square] &
+                 game.board.state.bitboards(attackingColour, Piece::Knight);
 
     for (RaysDirection direction : ALL_DIRECTIONS) {
         int attackingPieceSquare = game.board.getFirstBlocker(square, direction);
@@ -133,42 +105,10 @@ uint64_t AttackHandler::getAttackers(Square square, Colour attackingColour) {
 }
 
 uint64_t AttackHandler::getPawnAttackers(Square square, Colour attackingColour) {
-    if (!squareInBounds(square))
-        return 0ULL;
-
-    uint64_t attackers = 0ULL;
-    const uint64_t* const pieceBitBoard = &game.board.state.bitboards(attackingColour, Piece::Pawn);
-
-    const int offsets[2] = {7, 9};
-
-    for (int direction : offsets) {
-        int pawnSquare = attackingColour == Colour::White ? square - direction : square + direction;
-
-        if (!squareInBounds(pawnSquare))
-            continue;
-
-        bool pieceWraps = pieceWrapsTheBoard(square, pawnSquare);
-
-        if ((*pieceBitBoard & (1ULL << pawnSquare)) && !pieceWraps) {
-            attackers |= (1ULL << pawnSquare);
-        }
-    }
-
-    return attackers;
-}
-
-uint64_t AttackHandler::pawnControlledSquare(Colour controllingColour) {
-    uint64_t pawnBitBoard = game.board.state.bitboards(controllingColour, Piece::Pawn);
-    const uint64_t* const pawnAttacks = controllingColour == Colour::White ? whitePawnAttacks : blackPawnAttacks;
-    uint64_t controlledSquares = 0ULL;
-
-    while (pawnBitBoard) {
-        int pawnPos = ctz64(pawnBitBoard);
-        controlledSquares |= pawnAttacks[pawnPos];
-        pawnBitBoard ^= (1ULL << pawnPos);
-    }
-
-    return controlledSquares;
+    // TODO:: getPawnAttackers could be refactored into a generic function that takes any Piece/s
+    //  Check in the defending colours attack locations
+    return attackTables[!attackingColour, Piece::Pawn, square] &
+           game.board.state.bitboards(attackingColour, Piece::Pawn);
 }
 
 uint64_t AttackHandler::getPinnedPieces(Colour colour, bool includeEnemies) {
@@ -217,9 +157,9 @@ bool AttackHandler::isSquareAttacked(Square square, Colour attackingColour) {
     uint64_t enemyBishops = game.board.state.bitboards(attackingColour, Piece::Bishop);
     uint64_t enemyQueens = game.board.state.bitboards(attackingColour, Piece::Queen);
 
-    if (knightMoves[square] & enemyKnights)
+    if (attackTables[attackingColour, Piece::Knight, square] & enemyKnights)
         return true;
-    if (kingMoves[square] & enemyKing)
+    if (attackTables[attackingColour, Piece::King, square] & enemyKing)
         return true;
 
     for (RaysDirection direction : DIAGONAL_DIRECTIONS) {

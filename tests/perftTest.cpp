@@ -2,9 +2,9 @@
 
 #include <iostream>
 
-#include "Types.h"
 #include "board.h"
 #include "perft.h"
+#include "types.h"
 
 struct PerftCase {
     std::string fen;
