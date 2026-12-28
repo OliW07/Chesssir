@@ -3,9 +3,11 @@ name: Build and Test
 on:
   push:
     branches:
+      - dev
       - main
-    paths-ignore:
-      - 'README.md'
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -25,7 +27,7 @@ jobs:
     runs-on: ${{ matrix.os }}
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v6
 
     - name: Configure CMake
       run: cmake -B build -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
@@ -35,3 +37,23 @@ jobs:
 
     - name: Test
       run: ctest --test-dir build --build-config ${{ matrix.build_type }} --output-on-failure
+
+  promote:
+    needs: build
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Fast-forward main to the tested dev commit
+        run: |
+          git fetch origin refs/heads/dev
+          if [ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]; then
+            echo "dev has moved; skipping promotion."
+            exit 0
+          fi
+          git push origin "$GITHUB_SHA:refs/heads/main"
