@@ -14,12 +14,19 @@ class AttackTables {
     struct MoveTables {
         EnumArray<MoveTable, Piece, PieceCount> attacks{};
         EnumArray<MoveTable, Colour, 2> pawnAttacks{};
-        EnumArray<MoveTable, Colour, 2> pawnPushes{};
     };
     static const MoveTables tables;
 };
 
 constexpr AttackTables attackTables{};
+constexpr EnumArray<MoveTable, Colour, 2> pawnPushes = [] {
+    EnumArray<MoveTable, Colour, 2> pushes{};
+    for (Square square = 0; square < 64; ++square) {
+        pushes[Colour::White][square] = generatePawnPushes(square, Colour::White);
+        pushes[Colour::Black][square] = generatePawnPushes(square, Colour::Black);
+    }
+    return pushes;
+}();
 
 constexpr uint64_t AttackTables::operator[](Colour colour, Piece piece, Square square) const {
     if (piece == Piece::Pawn)
@@ -32,13 +39,12 @@ constexpr AttackTables::MoveTables AttackTables::tables = [] {
     MoveTables tables{};
     for (Square square = 0; square < 64; ++square) {
         tables.attacks[Piece::Bishop][square] = generateBishopMoves(square);
+        tables.attacks[Piece::Knight][square] = generateKnightMoves(square);
         tables.attacks[Piece::King][square] = generateKingMoves(square);
         tables.attacks[Piece::Queen][square] = generateQueenMoves(square);
         tables.attacks[Piece::Rook][square] = generateRookMoves(square);
         tables.pawnAttacks[Colour::White][square] = generatePawnAttacks(square, Colour::White);
         tables.pawnAttacks[Colour::Black][square] = generatePawnAttacks(square, Colour::Black);
-        tables.pawnPushes[Colour::White][square] = generatePawnPushes(square, Colour::White);
-        tables.pawnPushes[Colour::Black][square] = generatePawnPushes(square, Colour::Black);
     }
     return tables;
 }();

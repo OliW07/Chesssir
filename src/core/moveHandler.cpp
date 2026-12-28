@@ -2,7 +2,6 @@
 
 #include "board.h"
 #include "evaluate.h"
-#include "precompute.h"
 #include "types.h"
 #include "zobrist.h"
 
@@ -28,7 +27,7 @@ void Board::makeMove(Move move) {
     bool isWhite = getColour(move.from) == Colour::White;
     Colour colour = isWhite ? Colour::White : Colour::Black;
 
-    uint64_t* pieceBitBoard = getBitBoardFromPiece(pieceType, colour);
+    uint64_t& pieceBitBoard = state.bitboards(colour, pieceType);
 
     if ((1ULL << move.to) & state.occupancy(Colour::Both)) {
         handleCapture(move.from, move.to, colour);
@@ -40,7 +39,7 @@ void Board::makeMove(Move move) {
 
     uint64_t moveMask = (1ULL << move.to) | (1ULL << move.from);
 
-    *pieceBitBoard ^= moveMask;
+    pieceBitBoard ^= moveMask;
     state.bitboards(Colour::Both, pieceType) ^= moveMask;
 
     state.mailBox[move.to] = convertPieceToBinary(pieceType, colour);
@@ -56,7 +55,7 @@ void Board::makeMove(Move move) {
     eval -= evaluatePieceSquare(pieceType, move.from, colour, GameProgression::Early);
 
     if (pieceType == Piece::Pawn) {
-        handlePawnMove(move.from, move.to, colour, move.promotionPiece, *pieceBitBoard);
+        handlePawnMove(move.from, move.to, colour, move.promotionPiece, pieceBitBoard);
 
     } else {
         state.enPassantSquare = -1;
@@ -100,19 +99,19 @@ void Board::unmakeMove(Move move) {
     Colour colour = isWhite ? Colour::White : Colour::Black;
     Colour enemyColour = isWhite ? Colour::Black : Colour::White;
 
-    uint64_t* pieceBitBoard = getBitBoardFromPiece(pieceType, colour);
+    uint64_t& pieceBitBoard = state.bitboards(colour, pieceType);
 
     if (restored.promotion) {
         // We need to replace the phantom pawn as when we XOR pawn bitboard later with no pawn there, one appears
 
         uint64_t newPieceMask = (1ULL << move.to);
-        *pieceBitBoard ^= newPieceMask;
+        pieceBitBoard ^= newPieceMask;
 
         // Remove the promoted piece
         // Fix this slop
         Piece promotionType = getPiece(move.to);
-        uint64_t* promotedPieceBitBoard = getBitBoardFromPiece(promotionType, colour);
-        *promotedPieceBitBoard ^= newPieceMask;
+        uint64_t& promotedPieceBitBoard = state.bitboards(colour, promotionType);
+        promotedPieceBitBoard ^= newPieceMask;
         state.bitboards(Colour::Both, promotionType) ^= newPieceMask;
         state.bitboards(Colour::Both, Piece::Pawn) ^= newPieceMask;
         state.zhash ^= getZobristKeys().pieceKeys[colour][Piece::Pawn][move.to];
@@ -149,7 +148,7 @@ void Board::unmakeMove(Move move) {
 
     uint64_t moveMask = (1ULL << move.to) | (1ULL << move.from);
 
-    *pieceBitBoard ^= moveMask;
+    pieceBitBoard ^= moveMask;
     state.bitboards(Colour::Both, pieceType) ^= moveMask;
 
     state.mailBox[move.from] = convertPieceToBinary(pieceType, colour);
@@ -171,8 +170,8 @@ void Board::unmakeMove(Move move) {
 
         uint64_t pawnMask = (1ULL << capturedPawnPos);
         // Add the pawn back
-        uint64_t* capturedBitBoard = getBitBoardFromPiece(Piece::Pawn, !colour);
-        *capturedBitBoard ^= pawnMask;
+        uint64_t& capturedBitBoard = state.bitboards(!colour, Piece::Pawn);
+        capturedBitBoard ^= pawnMask;
 
         eval -= (isWhite ? PieceValues[Piece::Pawn] : -PieceValues[Piece::Pawn]);
 
@@ -188,10 +187,10 @@ void Board::unmakeMove(Move move) {
         state.pieceList.addPiece(capturedPawnPos, (Colour)!colour);
 
     } else if (restored.capturedPiece != Piece::None) {
-        uint64_t* capturedBitBoard = getBitBoardFromPiece(restored.capturedPiece, !colour);
+        uint64_t& capturedBitBoard = state.bitboards(enemyColour, restored.capturedPiece);
         uint64_t capturedMask = (1ULL << move.to);
 
-        *capturedBitBoard ^= capturedMask;
+        capturedBitBoard ^= capturedMask;
 
         state.occupancy(enemyColour) ^= capturedMask;
         state.occupancy(Colour::Both) ^= capturedMask;
@@ -240,13 +239,13 @@ void Board::handleCapture(int from, int to, Colour colour) {
     eval += (colour == Colour::White ? PieceValues[capturedPiece] : -PieceValues[capturedPiece]);
     eval -= evaluatePieceSquare(capturedPiece, to, !colour, GameProgression::Early);
 
-    uint64_t* capturedBitBoard = getBitBoardFromPiece(capturedPiece, !colour);
+    uint64_t& capturedBitBoard = state.bitboards(!colour, capturedPiece);
     uint64_t capturedMask = (1ULL << to);
 
     Colour enemyColour = colour == Colour::White ? Colour::Black : Colour::White;
 
     // Toggle off the captured piece
-    *capturedBitBoard ^= capturedMask;
+    capturedBitBoard ^= capturedMask;
     state.occupancy(enemyColour) ^= capturedMask;
     state.mailBox[to] = convertPieceToBinary(capturedPiece, colour);
     state.pieceList.removePiece(to, (Colour)!colour);
@@ -261,7 +260,7 @@ void Board::handleCapture(int from, int to, Colour colour) {
 }
 
 void Board::handleEnpassant(int from, int to, Colour colour) {
-    uint64_t* capturedBitBoard = getBitBoardFromPiece(Piece::Pawn, !colour);
+    uint64_t& capturedBitBoard = state.bitboards(!colour, Piece::Pawn);
     const bool isWhite = colour == Colour::White;
     int capturePos = isWhite ? to - 8 : to + 8;
     uint64_t captureMask = 1ULL << capturePos;
@@ -270,7 +269,7 @@ void Board::handleEnpassant(int from, int to, Colour colour) {
     eval -= evaluatePieceSquare(Piece::Pawn, capturePos, !colour, GameProgression::Early);
 
     Colour enemyColour = isWhite ? Colour::Black : Colour::White;
-    *capturedBitBoard ^= captureMask;
+    capturedBitBoard ^= captureMask;
     state.occupancy(enemyColour) ^= captureMask;
     state.occupancy(Colour::Both) ^= captureMask;
     state.bitboards(Colour::Both, Piece::Pawn) ^= captureMask;
@@ -329,9 +328,9 @@ void Board::handlePawnMove(int from, int to, Colour colour, Piece promotionPiece
 
     if ((isWhite && convertLocationToRows(to) == 7) || (!isWhite && convertLocationToRows(to) == 0)) {
         // Pawn promotes
-        uint64_t* newPieceBitBoard = getBitBoardFromPiece(promotionPiece, colour);
+        uint64_t& newPieceBitBoard = state.bitboards(colour, promotionPiece);
         uint64_t newPieceMask = (1ULL << to);
-        *newPieceBitBoard |= newPieceMask;
+        newPieceBitBoard |= newPieceMask;
         pawnBitBoard ^= newPieceMask;
         state.bitboards(Colour::Both, promotionPiece) ^= newPieceMask;
         state.bitboards(Colour::Both, Piece::Pawn) ^= newPieceMask;

@@ -31,11 +31,9 @@ class Board {
 
     Colour getColour(Square square);
 
-    uint64_t getFriendlyPieces(Square square);
-    uint64_t getEnemyPieces(Square square);
-    uint64_t getKingLocation(Colour colour);
-    uint64_t* getBitBoardFromPiece(Piece pieceType, Colour colour);
-    uint64_t getRay(Square square1, Square square2);
+    uint64_t getFriendlyPieces(Colour colour);
+    // TODO
+    uint64_t getEnemyPieces(Colour colour);
 
     static void init();
     void resetPosition();

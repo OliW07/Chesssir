@@ -161,8 +161,6 @@ bool pieceWrapsTheBoard(Square square1, Square square2);
 
 uint8_t convertPieceToBinary(Piece piece, Colour colour);
 
-RaysDirection squaresToDirection(Square square1, Square square2);
-
 constexpr std::span<const RaysDirection> SLIDING_DIRECTIONS(Piece piece) {
     switch (piece) {
         case Piece::Bishop:

@@ -80,8 +80,9 @@ int Engine::negamax(int maxDepth, int alpha, int beta, int ply) {
     }
 
     if (moves.count == 0) {
-        bool inCheck =
-            game.attackHandler.isSquareAttacked(game.board.getKingLocation(activeColour), invertColour(activeColour));
+        bool inCheck = game.attackHandler.isSquareAttacked(
+            ChessEngine::Utils::ctz64(game.board.state.bitboards(activeColour, Piece::King)),
+            invertColour(activeColour));
         return inCheck ? (-MATESCORE + ply) : 0;
     }
 
@@ -135,8 +136,8 @@ int Engine::quiescence(int alpha, int beta, int ply) {
         return 0;
 
     Colour activeColour = (Colour)game.board.state.whiteToMove;
-    bool inCheck =
-        game.attackHandler.isSquareAttacked(game.board.getKingLocation(activeColour), invertColour(activeColour));
+    bool inCheck = game.attackHandler.isSquareAttacked(
+        ChessEngine::Utils::ctz64(game.board.state.bitboards(activeColour, Piece::King)), invertColour(activeColour));
 
     if (!inCheck) {
         int standPat = game.board.state.whiteToMove ? game.board.eval : -game.board.eval;

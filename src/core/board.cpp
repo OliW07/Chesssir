@@ -155,3 +155,15 @@ int Board::scoreMove(Move& move) {
     }
     return 0;
 }
+
+uint64_t Board::getFriendlyPieces(Colour colour) {
+    uint64_t pieces{};
+    for (Piece piece : ALL_PIECES) {
+        pieces |= state.bitboards(colour, piece);
+    }
+    return pieces;
+}
+
+uint64_t Board::getEnemyPieces(Colour colour) {
+    return getFriendlyPieces(!colour);
+}

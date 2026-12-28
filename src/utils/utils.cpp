@@ -1,3 +1,5 @@
+#include "utils.h"
+
 #include <cstdint>
 #include <iostream>
 #include <stdexcept>
@@ -5,7 +7,11 @@
 #include <utility>
 #include <vector>
 
+#include "attackHandler.h"
+#include "bitops.h"
 #include "utils/types.h"
+
+using namespace ChessEngine::Utils;
 
 Move convertAlgebraicNotationToMove(const std::string& notation) {
     if (notation.length() < 4 || notation.length() > 5)
@@ -93,7 +99,7 @@ void PieceList::movePiece(int to, int from, Colour colour) {
 std::vector<int> getLocationsFromBitBoard(uint64_t bitBoard) {
     std::vector<int> locations = {};
     while (bitBoard) {
-        int location = ChessEngine::Utils::ctz64(bitBoard);
+        int location = ctz64(bitBoard);
         locations.push_back(location);
 
         // Toggle the bit off
@@ -102,39 +108,6 @@ std::vector<int> getLocationsFromBitBoard(uint64_t bitBoard) {
 
     return locations;
 }
-
-RaysDirection squaresToDirection(Square square1, Square square2) {
-    int square1Rows = convertLocationToRows(square1), square2Rows = convertLocationToRows(square2),
-        square1Columns = convertLocationToColumns(square1), square2Columns = convertLocationToColumns(square2),
-
-        rowsDifference = square1Rows - square2Rows, columnsDifference = square1Columns - square2Columns;
-
-    bool isDiagonal = abs(rowsDifference) == abs(columnsDifference);
-
-    // Direction relative to pos1
-    RaysDirection direction;
-
-    if (rowsDifference == 0 && columnsDifference > 0) {
-        direction = RaysDirection::West;
-    } else if (rowsDifference == 0 && columnsDifference < 0) {
-        direction = RaysDirection::East;
-    } else if (columnsDifference == 0 && rowsDifference > 0) {
-        direction = RaysDirection::South;
-    } else if (columnsDifference == 0 && rowsDifference < 0) {
-        direction = RaysDirection::North;
-    } else if (rowsDifference > 0 && columnsDifference > 0 && isDiagonal) {
-        direction = RaysDirection::SouthWest;
-    } else if (rowsDifference < 0 && columnsDifference < 0 && isDiagonal) {
-        direction = RaysDirection::NorthEast;
-    } else if (rowsDifference > 0 && columnsDifference < 0 && isDiagonal) {
-        direction = RaysDirection::SouthEast;
-    } else if (rowsDifference < 0 && columnsDifference > 0 && isDiagonal) {
-        direction = RaysDirection::NorthWest;
-    }
-
-    return direction;
-}
-
 std::string convertMoveToAlgebraicNotation(Move move) {
     // Check for invalid moves (null moves or uninitialized moves)
     if (move.nullMove || move.from > 63 || move.to > 63) {
@@ -158,7 +131,7 @@ std::string convertMoveToAlgebraicNotation(Move move) {
 bool onlyOnePiece(uint64_t state) {
     if (state == 0)
         return false;
-    return (ChessEngine::Utils::ctz64(state) + ChessEngine::Utils::clz64(state) == 63);
+    return ctz64(state) + clz64(state) == 63;
 }
 
 bool squareInBounds(Square square) {

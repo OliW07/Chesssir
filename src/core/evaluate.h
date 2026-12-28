@@ -25,7 +25,7 @@ constexpr EnumArray<int, Piece, PieceCount> PieceValues = [] {
 
 constexpr int16_t evaluatePieceSquare(Piece pieceType, Square square, Colour colour, GameProgression progression) {
     const bool isWhite = colour == Colour::White;
-    Square relativeSquare = isWhite ? square : mirrorSquare(square);
+    Square relativeSquare = isWhite ? square : ChessEngine::Utils::mirrorSquare(square);
 
     int16_t value = precomputedData::pieceSquareTable[progression][pieceType][relativeSquare];
 

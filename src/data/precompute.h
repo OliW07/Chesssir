@@ -5,6 +5,7 @@
 
 #include "enumArray.h"
 #include "types.h"
+#include "utils.h"
 
 namespace precomputedData {
 
@@ -94,7 +95,7 @@ constexpr EnumArray<uint64_t[64], RaysDirection, 8> rays = [] {
 
             while (!hitEdgeOfBoard(current)) {
                 current += offset;
-                bitboard |= (1ULL);
+                bitboard |= (1ULL << current);
             }
 
             res[direction][square] = bitboard;
@@ -103,6 +104,10 @@ constexpr EnumArray<uint64_t[64], RaysDirection, 8> rays = [] {
     return res;
 }();
 
+constexpr uint64_t getRay(Square to, Square from) {
+    RaysDirection direction = ChessEngine::Utils::squaresToDirection(to, from);
+    return precomputedData::rays[direction][from] & ~precomputedData::rays[direction][to];
+}
 constexpr uint64_t generateKnightMoves(const Square square) {
     const int offsets[8] = {6, 10, 15, 17, -6, -10, -15, -17};
     uint64_t moves{};
@@ -115,8 +120,9 @@ constexpr uint64_t generateKnightMoves(const Square square) {
         if (newLocation < 0 || newLocation > 63)
             continue;
 
-        int columnDifference = std::abs(convertLocationToColumns(square) - convertLocationToColumns(newLocation));
-        int rowDifference = std::abs(convertLocationToRows(square) - convertLocationToRows(newLocation));
+        using namespace ChessEngine::Utils;
+        int columnDifference = distance(convertLocationToColumns(square), convertLocationToColumns(newLocation));
+        int rowDifference = distance(convertLocationToRows(square), convertLocationToRows(newLocation));
 
         // Check the knight moves in an L shape
 
@@ -142,8 +148,9 @@ constexpr uint64_t generateKingMoves(const Square square) {
         if (newLocation < 0 || newLocation > 63)
             continue;
 
-        int columnDifference = std::abs(convertLocationToColumns(square) - convertLocationToColumns(newLocation));
-        int rowDifference = std::abs(convertLocationToRows(square) - convertLocationToRows(newLocation));
+        using namespace ChessEngine::Utils;
+        int columnDifference = distance(convertLocationToColumns(square), convertLocationToColumns(newLocation));
+        int rowDifference = distance(convertLocationToRows(square), convertLocationToRows(newLocation));
 
         // Check the king does not wrap around the board
 
@@ -177,9 +184,8 @@ constexpr uint64_t generateQueenMoves(const Square square) {
 }
 
 constexpr uint64_t generatePawnAttacks(const uint64_t bitboard, Colour colour) {
-    assert(!(bitboard & rankMasks[0] & rankMasks[7]));
-    return colour == Colour::White ? ((bitboard & ~fileMasks[0]) << 9) & ((bitboard & ~fileMasks[7]) << 7)
-                                   : ((bitboard & ~fileMasks[0]) >> 7) & ((bitboard & ~fileMasks[7]) >> 9);
+    return colour == Colour::White ? ((bitboard & ~fileMasks[0]) << 7) | ((bitboard & ~fileMasks[7]) << 9)
+                                   : ((bitboard & ~fileMasks[0]) >> 9) | ((bitboard & ~fileMasks[7]) >> 7);
 }
 
 constexpr uint64_t generatePawnAttacks(const Square square, Colour colour) {
@@ -187,8 +193,8 @@ constexpr uint64_t generatePawnAttacks(const Square square, Colour colour) {
 }
 
 constexpr uint64_t generatePawnPushes(const uint64_t pawnBitboard, Colour colour) {
-    return colour == Colour::White ? (pawnBitboard << 8) & (pawnBitboard & rankMasks[1]) << 16
-                                   : (pawnBitboard >> 8) & (pawnBitboard & rankMasks[6]) >> 16;
+    return colour == Colour::White ? (pawnBitboard << 8) | (pawnBitboard & rankMasks[1]) << 16
+                                   : (pawnBitboard >> 8) | (pawnBitboard & rankMasks[6]) >> 16;
 }
 
 constexpr uint64_t generatePawnPushes(const Square square, Colour colour) {

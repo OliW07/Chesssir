@@ -24,7 +24,7 @@ uint64_t MoveGenerator::getPseudoLegalMoves(const Square square) {
 
     // Add (non attack) pawn moves
     if (pieceType == Piece::Pawn) {
-        uint64_t pawnMoves = attackTables[colour, Piece::Pawn, square];
+        uint64_t pawnMoves = pawnPushes[colour][square];
 
         // Pawns can't move onto their own pieces or friendly pieces
         pseudoLegalMoves |= (pawnMoves & ~game.board.state.occupancy(Colour::Both));
@@ -87,7 +87,8 @@ uint64_t MoveGenerator::applyLegalMoveValidation(const Square square, uint64_t m
     Colour colour = isWhite ? Colour::White : Colour::Black;
     Colour enemyColour = invertColour(colour);
 
-    int kingLocation = game.board.getKingLocation(colour);
+    // TODO
+    int kingLocation = ctz64(game.board.state.bitboards(colour, Piece::King));
 
     if (pieceType == Piece::King) {
         // For each move, check the square is not controlled by the enemy and disallow king from castling whilst in
@@ -119,7 +120,7 @@ uint64_t MoveGenerator::applyLegalMoveValidation(const Square square, uint64_t m
             if (attackerType == Piece::Knight || attackerType == Piece::King || attackerType == Piece::Pawn)
                 continue;
 
-            RaysDirection direction = squaresToDirection(attackerLoc, square);
+            RaysDirection direction = squaresToDirection(square, attackerLoc);
             legalMoves &= ~rays[direction][attackerLoc];
         }
 
@@ -139,7 +140,7 @@ uint64_t MoveGenerator::applyLegalMoveValidation(const Square square, uint64_t m
         if (game.board.getPiece(attackerLocation) == Piece::Knight) {
             blockingCapturingRay = attackers;
         } else {
-            blockingCapturingRay = game.board.getRay(kingLocation, attackerLocation);
+            blockingCapturingRay = getRay(attackerLocation, kingLocation);
         }
         int enpassantVictimLoc = isWhite ? game.board.state.enPassantSquare - 8 : game.board.state.enPassantSquare + 8;
         if (pieceType == Piece::Pawn && ((1ULL << game.board.state.enPassantSquare) & legalMoves) &&
@@ -154,9 +155,9 @@ uint64_t MoveGenerator::applyLegalMoveValidation(const Square square, uint64_t m
     }
     // If the piece is pinned, limit its movement to the ray between itself and the king
     if (game.attackHandler.getPinnedPieces(colour) & (1ULL << square)) {
-        int kingLocation = game.board.getKingLocation(colour);
+        int kingLocation = ctz64(game.board.state.bitboards(colour, Piece::King));
 
-        RaysDirection direction = squaresToDirection(kingLocation, square);
+        RaysDirection direction = squaresToDirection(square, kingLocation);
 
         legalMoves &= rays[direction][kingLocation];
     }

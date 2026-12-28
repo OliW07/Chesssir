@@ -1,7 +1,6 @@
 #include "attackHandler.h"
 
 #include <cstdint>
-#include <stdexcept>
 
 #include "attackTables.h"
 #include "bitops.h"
@@ -19,10 +18,13 @@ uint64_t AttackHandler::getAttacks(const Square square) {
 
     Piece piece = game.board.getPiece(square);
     Colour colour = game.board.getColour(square);
-    uint64_t PieceAttacks = attackTables[colour, piece, square];
+    uint64_t pieceAttacks = attackTables[colour, piece, square];
+
+    if (piece == Piece::Pawn)
+        pieceAttacks &= game.board.getEnemyPieces(colour);
 
     uint64_t blockingRays = 0ULL;
-    uint64_t blockers = PieceAttacks & game.board.state.occupancy(Colour::Both);
+    uint64_t blockers = pieceAttacks & game.board.state.occupancy(Colour::Both);
 
     for (RaysDirection direction : SLIDING_DIRECTIONS(piece)) {
         if (!blockers)
@@ -41,7 +43,7 @@ uint64_t AttackHandler::getAttacks(const Square square) {
         blockingRays |= rays[direction][firstBlockerSquare];
     }
 
-    uint64_t attacks = (PieceAttacks) & (~game.board.getFriendlyPieces(square)) & (~blockingRays);
+    uint64_t attacks = (pieceAttacks) & (~game.board.getFriendlyPieces(colour)) & (~blockingRays);
 
     if (piece == Piece::Pawn && game.board.state.enPassantSquare != -1) {
         bool pieceWraps = pieceWrapsTheBoard(game.board.state.enPassantSquare, square);
@@ -113,7 +115,7 @@ uint64_t AttackHandler::getPawnAttackers(Square square, Colour attackingColour) 
 
 uint64_t AttackHandler::getPinnedPieces(Colour colour, bool includeEnemies) {
     uint64_t pinnedPieces = 0ULL;
-    uint64_t kingLocation = game.board.getKingLocation(colour);
+    uint64_t kingLocation = ctz64(game.board.state.bitboards(colour, Piece::King));
 
     for (RaysDirection direction : ALL_DIRECTIONS) {
         int firstBlocker = game.board.getFirstBlocker(kingLocation, direction);
