@@ -35,7 +35,7 @@ constexpr uint64_t AttackTables::operator[](Colour colour, Piece piece, Square s
         return tables.attacks[piece][square];
 }
 
-constexpr AttackTables::MoveTables AttackTables::tables = [] {
+inline constexpr AttackTables::MoveTables AttackTables::tables = [] {
     MoveTables tables{};
     for (Square square = 0; square < 64; ++square) {
         tables.attacks[Piece::Bishop][square] = generateBishopMoves(square);
