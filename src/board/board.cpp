@@ -1,21 +1,13 @@
-#include "board.h"
+#include "board/board.h"
 
 #include <algorithm>
 #include <bit>
 #include <cstdint>
-#include <stdexcept>
-#include <string>
-#include <utility>
 
-#include "bitops.h"
-#include "evaluate.h"
-#include "fenHelper.h"
-#include "precompute.h"
-#include "types.h"
-#include "zobrist.h"
-
-using namespace precomputedData;
-using namespace ChessEngine::Utils;
+#include "core/types.h"
+#include "core/zobrist.h"
+#include "eval/eval.h"
+#include "notation/fen.h"
 
 void Board::resetPosition() {
     BoardState newState;
@@ -51,7 +43,7 @@ int Board::getFirstBlocker(Square square, RaysDirection direction) {
     return 63 - clz64(blockers);
 }
 
-void Game::setPosition(std::string fen, MoveList moves) {
+void Game::setPosition(std::string_view fen, MoveList moves) {
     parseFenString(fen, board.state);
 
     board.state.zhash = generateFullHash(board);

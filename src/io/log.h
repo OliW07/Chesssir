@@ -3,8 +3,8 @@
 #include <filesystem>
 #include <mutex>
 
-#include "enumArray.h"
-#include "types.h"
+#include "core/move.h"
+#include "include/enumArray.h"
 
 struct File {
     std::filesystem::path path;

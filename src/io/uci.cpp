@@ -1,4 +1,4 @@
-#include "uci.h"
+#include "io/uci.h"
 
 #include <chrono>
 #include <iostream>
@@ -6,11 +6,12 @@
 #include <string>
 #include <thread>
 
-#include "board.h"
-#include "engine.h"
+#include "board/board.h"
+#include "board/moveGen.h"
 #include "log.h"
-#include "moveGenerator.h"
+#include "notation/notation.h"
 #include "perft.h"
+#include "search/engine.h"
 
 void readLoop(Game& game) {
     std::string line;
@@ -104,7 +105,7 @@ void readLoop(Game& game) {
             game.chesssir.stopRequested = true;
 
         } else if (command == "bench") {
-            std::vector<std::string> positions = {
+            std::vector<std::string_view> positions = {
                 STARTING_FEN, "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
                 "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - -",
                 "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1"};

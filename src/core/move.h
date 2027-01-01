@@ -1,10 +1,19 @@
 #pragma once
 
-#include "attackHandler.h"
-#include "types.h"
+#include "core/types.h"
 
-class Board;
-class Game;
+struct Move {
+    bool nullMove = false;
+    uint8_t to{};
+    uint8_t from{};
+    Piece promotionPiece = Piece::None;
+    int orderScore = 0;
+
+    bool operator==(const Move& otherMove) {
+        return (nullMove == otherMove.nullMove && to == otherMove.to && from == otherMove.from &&
+                promotionPiece == otherMove.promotionPiece);
+    }
+};
 
 struct MoveList {
     Move moves[256];
@@ -42,22 +51,3 @@ struct MoveList {
     Move* begin() { return moves; };
     Move* end() { return moves + count; };
 };
-
-class MoveGenerator {
-    private:
-    Game& game;
-
-    public:
-    MoveGenerator(Game& gameParam) : game(gameParam) {}
-
-    uint64_t getPseudoLegalMoves(Square square);
-    uint64_t applyLegalMoveValidation(const Square square, uint64_t moves);
-    uint64_t getLegalMoves(const Square square);
-    uint64_t getPromotionMoves(const Square square);
-
-    MoveList getAllMoves();
-    MoveList getAllCaptures();
-};
-
-constexpr uint64_t generatePawnMoves(const uint64_t pawnBitboard, Colour colour);
-void setCaptureScore(Move& move, Board& board);

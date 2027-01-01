@@ -1,14 +1,15 @@
 #include <gtest/gtest.h>
-#include <zobrist.h>
 
-#include <sstream>
+#include <spanstream>
 
-#include "board.h"
+#include "board/board.h"
+#include "core/zobrist.h"
 #include "gtest/gtest.h"
+#include "notation/notation.h"
 
 struct GamePlay {
-    std::string fen{};
-    std::string moves{};
+    std::string_view fen{};
+    std::string_view moves{};
 };
 
 class GamePlayTestFixture : public ::testing::TestWithParam<GamePlay> {};
@@ -22,7 +23,7 @@ TEST_P(GamePlayTestFixture, CheckZobristHash) {
     uint64_t startingHash = game.board.state.zhash;
 
     MoveList moves;
-    std::stringstream words(testCase.moves);
+    std::ispanstream words(testCase.moves);
     std::string word;
 
     while (words >> word) {

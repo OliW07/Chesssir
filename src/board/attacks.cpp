@@ -1,16 +1,12 @@
-#include "attackHandler.h"
+#include "board/attacks.h"
 
+#include <algorithm>
 #include <cstdint>
 
-#include "attackTables.h"
-#include "bitops.h"
-#include "board.h"
-#include "moveGenerator.h"
-#include "precompute.h"
-#include "types.h"
-
-using namespace precomputedData;
-using namespace ChessEngine::Utils;
+#include "board/board.h"
+#include "board/moveGen.h"
+#include "core/attackTables.h"
+#include "core/types.h"
 
 uint64_t AttackHandler::getAttacks(const Square square) {
     if (game.board.isSquareEmpty(square))

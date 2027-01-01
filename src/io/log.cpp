@@ -1,10 +1,12 @@
-#include "log.h"
+#include "io/log.h"
 
 #include <chrono>
 #include <fstream>
 #include <iostream>
 #include <mutex>
 #include <sstream>
+
+#include "notation/notation.h"
 
 void log(const LogType logType, const std::string& msg) {
     const File& file = logFiles[logType];

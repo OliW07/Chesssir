@@ -2,8 +2,8 @@
 
 #include <memory>
 
-#include "bitops.h"
-#include "types.h"
+#include "core/bitboard.h"
+#include "core/move.h"
 
 enum class NodeType : uint8_t { Exact, Upperbound, Lowerbound };
 
@@ -30,7 +30,7 @@ class TranspositionTable {
         int maxEntries = SIZE_MB * 1024 * 1024 / sizeof(TTEntry);
 
         // Round size down to powers of 2 for quick operations
-        maxEntries = 1ULL << (63 - ChessEngine::Utils::clz64(maxEntries));
+        maxEntries = 1ULL << (63 - clz64(maxEntries));
         mask = maxEntries - 1;
         entries = std::make_unique_for_overwrite<TTEntry[]>(maxEntries);
     }

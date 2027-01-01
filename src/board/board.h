@@ -3,10 +3,11 @@
 #include <cstdint>
 #include <type_traits>
 
-#include "attackHandler.h"
-#include "engine.h"
-#include "moveGenerator.h"
-#include "types.h"
+#include "board/attacks.h"
+#include "board/moveGen.h"
+#include "board/state.h"
+#include "core/types.h"
+#include "search/engine.h"
 
 struct SavedData {
     uint64_t zhash{};
@@ -63,12 +64,11 @@ class Game {
     MoveGenerator moveGenerator;
     AttackHandler attackHandler;
     Engine chesssir;
+    SearchInfo info;
 
     Game() : moveGenerator(*this), attackHandler(*this), chesssir(*this) {};
 
-    SearchInfo info;
-
-    void setPosition(std::string fen, MoveList moves);
+    void setPosition(std::string_view fen, MoveList moves);
     bool isDraw();
     bool isTwoFoldRepition();
     bool isInsufficientMaterial();

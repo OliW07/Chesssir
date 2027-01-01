@@ -2,14 +2,14 @@
 
 #include <iostream>
 
-#include "board.h"
+#include "board/board.h"
+#include "core/types.h"
 #include "perft.h"
-#include "types.h"
 
 struct PerftCase {
-    std::string fen;
-    int depth;
-    uint64_t expectedNodes;
+    std::string_view fen;
+    int depth{};
+    uint64_t expectedNodes{};
 };
 
 std::ostream& operator<<(std::ostream& os, const PerftCase& test) {

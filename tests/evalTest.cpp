@@ -1,12 +1,15 @@
 #include <gtest/gtest.h>
 
-#include "board.h"
-#include "evaluate.h"
-#include "types.h"
+#include <spanstream>
+
+#include "board/board.h"
+#include "core/types.h"
+#include "eval/eval.h"
+#include "notation/notation.h"
 
 struct Position {
-    std::string fen{};
-    std::string words{};
+    std::string_view fen{};
+    std::string_view words{};
     int eval{};
 };
 
@@ -21,7 +24,7 @@ TEST_P(EvalTestFixture, CheckDraws) {
 
     Game game;
 
-    std::stringstream words(testCase.words);
+    std::ispanstream words(testCase.words);
     std::string word;
 
     MoveList moves;

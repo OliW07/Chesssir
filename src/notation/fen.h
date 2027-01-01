@@ -1,7 +1,7 @@
 #pragma once
 
-#include <string>
+#include <string_view>
 
-struct BoardState;
+#include "board/state.h"
 
-void parseFenString(std::string fen, BoardState& state);
+void parseFenString(std::string_view fen, BoardState& state);

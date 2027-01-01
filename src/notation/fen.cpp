@@ -1,11 +1,12 @@
-#include "fenHelper.h"
+#include "notation/fen.h"
 
 #include <cctype>
-#include <sstream>
+#include <spanstream>
 
-#include "types.h"
+#include "core/types.h"
+#include "notation/notation.h"
 
-void parseFenString(std::string fen, BoardState& state) {
+void parseFenString(std::string_view fen, BoardState& state) {
     uint64_t boardIndex = 56;
 
     for (int i = 0; i < fen.length(); i++) {
@@ -17,19 +18,17 @@ void parseFenString(std::string fen, BoardState& state) {
             continue;
 
         } else if (std::isalpha(uCharacter)) {
-            uint64_t* pieceBitBoard = nullptr;
-
             Colour colour = std::isupper(uCharacter) ? Colour::White : Colour::Black;
             Piece pieceType = notationToPieceMap.at(std::tolower(uCharacter));
 
-            pieceBitBoard = &state.bitboards(colour, pieceType);
+            uint64_t& pieceBitBoard = state.bitboards(colour, pieceType);
             uint64_t pieceMask = (1ULL << boardIndex);
 
-            *pieceBitBoard |= pieceMask;
+            pieceBitBoard |= pieceMask;
             state.occupancy(colour) ^= pieceMask;
             state.occupancy(Colour::Both) ^= pieceMask;
             state.bitboards(Colour::Both, pieceType) ^= pieceMask;
-            state.mailBox[boardIndex] = convertPieceToBinary(pieceType, colour);
+            state.mailBox[boardIndex] = encodePiece(pieceType, colour);
             state.pieceList.addPiece(boardIndex, colour);
 
         } else if (uCharacter == '/') {
@@ -48,7 +47,7 @@ void parseFenString(std::string fen, BoardState& state) {
 
     // Parse game data from the end of FEN string
 
-    std::stringstream tokens(fen);
+    std::ispanstream tokens(fen);
     std::string token;
 
     tokens >> token;

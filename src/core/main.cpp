@@ -1,7 +1,7 @@
 #include <cstdio>
 
-#include "board.h"
-#include "uci.h"
+#include "board/board.h"
+#include "io/uci.h"
 
 int main() {
     // flush buffer for the gui immediately

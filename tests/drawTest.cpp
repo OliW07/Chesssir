@@ -1,13 +1,15 @@
 #include <gtest/gtest.h>
 
 #include <iostream>
+#include <spanstream>
 
-#include "board.h"
-#include "types.h"
+#include "board/board.h"
+#include "core/types.h"
+#include "notation/notation.h"
 
 struct DrawPosition {
-    std::string fen{};
-    std::string words{};
+    std::string_view fen{};
+    std::string_view words{};
     bool isDraw{};
 };
 
@@ -21,7 +23,7 @@ TEST_P(DrawTestFixture, CheckDraws) {
 
     Game game;
 
-    std::stringstream words(testCase.words);
+    std::ispanstream words(testCase.words);
     std::string word;
 
     MoveList moves;

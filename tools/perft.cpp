@@ -3,8 +3,7 @@
 #include <cstdint>
 #include <map>
 
-#include "board.h"
-#include "moveGenerator.h"
+#include "notation/notation.h"
 
 uint64_t perftSearch(Game& game, int maxDepth, int initialDepth, std::map<std::string, int>* outBreakdown) {
     if (maxDepth == 0)

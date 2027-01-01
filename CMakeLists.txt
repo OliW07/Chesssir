@@ -21,20 +21,20 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 
 add_library(core 
-    src/core/board.cpp
-    src/core/moveGenerator.cpp
-    src/core/moveHandler.cpp
-    src/core/attackHandler.cpp
-    src/core/transpositionTable.cpp
-    src/core/evaluate.cpp
-    src/core/engine.cpp
-    src/utils/utils.cpp
-    src/utils/fenHelper.cpp
-    src/utils/uci.cpp
-    src/utils/log.cpp
-    src/data/zobrist.cpp
-    tools/debug.cpp
-    tools/perft.cpp
+src/board/attacks.cpp
+src/board/board.cpp
+src/board/moveGen.cpp
+src/board/moveHandler.cpp
+
+src/core/zobrist.cpp
+
+src/search/engine.cpp
+src/search/transpositionTable.cpp
+
+src/io/log.cpp
+src/io/uci.cpp
+
+src/notation/fen.cpp
 )
 
 target_compile_definitions(core PUBLIC 
@@ -42,14 +42,7 @@ target_compile_definitions(core PUBLIC
 )
 
 target_include_directories(core 
-    PUBLIC 
-        src  
-        src/data  
-        src/utils
-        src/core  
-        src/include
-        tools
-        tests
+    PUBLIC src tools tests
 )
 
 add_executable(

@@ -3,8 +3,7 @@
 #include <atomic>
 #include <chrono>
 
-#include "transpositionTable.h"
-#include "types.h"
+#include "search/transpositionTable.h"
 
 class Game;
 
@@ -27,4 +26,15 @@ class Engine {
     int negamax(int maxDepth, int alpha, int beta, int ply);
     int quiescence(int alpha, int beta, int ply);
     std::chrono::seconds getTimePerMove() const;
+};
+
+struct SearchInfo {
+    std::optional<std::chrono::seconds> timeToMove = std::nullopt;
+    std::optional<std::chrono::seconds> wtime = std::nullopt;
+    std::optional<std::chrono::seconds> btime = std::nullopt;
+    int winc = 0;
+    int binc = 0;
+    int movesToGo = -1;
+    int depth = -1;
+    bool infinite = false;
 };

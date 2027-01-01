@@ -1,9 +1,10 @@
 #include <cstdint>
 
-#include "board.h"
-#include "evaluate.h"
-#include "types.h"
-#include "zobrist.h"
+#include "board/board.h"
+#include "core/geometery.h"
+#include "core/types.h"
+#include "core/zobrist.h"
+#include "eval/eval.h"
 
 extern ZobristKeys Zobrist;
 
@@ -42,7 +43,7 @@ void Board::makeMove(Move move) {
     pieceBitBoard ^= moveMask;
     state.bitboards(Colour::Both, pieceType) ^= moveMask;
 
-    state.mailBox[move.to] = convertPieceToBinary(pieceType, colour);
+    state.mailBox[move.to] = encodePiece(pieceType, colour);
     state.mailBox[move.from] = 0;
 
     state.pieceList.movePiece(move.to, move.from, (Colour)isWhite);
@@ -151,7 +152,7 @@ void Board::unmakeMove(Move move) {
     pieceBitBoard ^= moveMask;
     state.bitboards(Colour::Both, pieceType) ^= moveMask;
 
-    state.mailBox[move.from] = convertPieceToBinary(pieceType, colour);
+    state.mailBox[move.from] = encodePiece(pieceType, colour);
     state.mailBox[move.to] = 0;
 
     state.pieceList.movePiece(move.from, move.to, colour);
@@ -183,7 +184,7 @@ void Board::unmakeMove(Move move) {
         state.bitboards(Colour::Both, Piece::Pawn) ^= pawnMask;
         state.zhash ^= getZobristKeys().pieceKeys[!colour][Piece::Pawn][capturedPawnPos];
 
-        state.mailBox[capturedPawnPos] = convertPieceToBinary(Piece::Pawn, !colour);
+        state.mailBox[capturedPawnPos] = encodePiece(Piece::Pawn, !colour);
         state.pieceList.addPiece(capturedPawnPos, (Colour)!colour);
 
     } else if (restored.capturedPiece != Piece::None) {
@@ -198,7 +199,7 @@ void Board::unmakeMove(Move move) {
         state.bitboards(Colour::Both, restored.capturedPiece) ^= capturedMask;
         state.zhash ^= getZobristKeys().pieceKeys[!colour][restored.capturedPiece][move.to];
 
-        state.mailBox[move.to] = convertPieceToBinary(restored.capturedPiece, !colour);
+        state.mailBox[move.to] = encodePiece(restored.capturedPiece, !colour);
         state.pieceList.addPiece(move.to, (Colour)!colour);
 
         eval -= (isWhite ? PieceValues[restored.capturedPiece] : -PieceValues[restored.capturedPiece]);
@@ -247,7 +248,7 @@ void Board::handleCapture(int from, int to, Colour colour) {
     // Toggle off the captured piece
     capturedBitBoard ^= capturedMask;
     state.occupancy(enemyColour) ^= capturedMask;
-    state.mailBox[to] = convertPieceToBinary(capturedPiece, colour);
+    state.mailBox[to] = encodePiece(capturedPiece, colour);
     state.pieceList.removePiece(to, (Colour)!colour);
 
     state.bitboards(Colour::Both, capturedPiece) ^= capturedMask;
@@ -334,7 +335,7 @@ void Board::handlePawnMove(int from, int to, Colour colour, Piece promotionPiece
         pawnBitBoard ^= newPieceMask;
         state.bitboards(Colour::Both, promotionPiece) ^= newPieceMask;
         state.bitboards(Colour::Both, Piece::Pawn) ^= newPieceMask;
-        state.mailBox[to] = convertPieceToBinary(promotionPiece, colour);
+        state.mailBox[to] = encodePiece(promotionPiece, colour);
         // Toggle on promotion piece hash, toggle off pawn hash, as the makeMove will toggle it on later, so this
         // cancels out and ensures no pawn remains on the backrank.
         state.zhash ^= getZobristKeys().pieceKeys[colour][promotionPiece][to];

@@ -1,5 +1,5 @@
 #include <gtest/gtest.h>
-#include <transpositionTable.h>
+#include "search/transpositionTable.h"
 
 class TTTest : public ::testing::Test {
     protected:

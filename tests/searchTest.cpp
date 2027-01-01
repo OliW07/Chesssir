@@ -1,11 +1,11 @@
 #include <gtest/gtest.h>
 
-#include "board.h"
-#include "engine.h"
-#include "types.h"
+#include "board/board.h"
+#include "notation/notation.h"
+#include "search/engine.h"
 
 struct Puzzle {
-    std::string fen{};
+    std::string_view fen{};
     std::string bestMove{};
     int depth{};
 };

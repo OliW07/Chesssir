@@ -1,9 +1,10 @@
-#include "zobrist.h"
+#include "core/zobrist.h"
 
 #include <random>
 
-#include "board.h"
-#include "types.h"
+#include "board/board.h"
+#include "core/geometery.h"
+#include "core/types.h"
 
 const ZobristKeys& getZobristKeys() {
     static const ZobristKeys keys = [] {

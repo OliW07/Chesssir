@@ -1,4 +1,4 @@
-#include "engine.h"
+#include "search/engine.h"
 
 #include <limits.h>
 
@@ -6,9 +6,11 @@
 #include <cmath>
 #include <cstdlib>
 
-#include "board.h"
-#include "log.h"
-#include "types.h"
+#include "board/board.h"
+#include "board/moveGen.h"
+#include "core/types.h"
+#include "io/log.h"
+#include "notation/notation.h"
 
 Move Engine::search() {
     startTime = std::chrono::steady_clock::now();
@@ -80,9 +82,8 @@ int Engine::negamax(int maxDepth, int alpha, int beta, int ply) {
     }
 
     if (moves.count == 0) {
-        bool inCheck = game.attackHandler.isSquareAttacked(
-            ChessEngine::Utils::ctz64(game.board.state.bitboards(activeColour, Piece::King)),
-            invertColour(activeColour));
+        bool inCheck = game.attackHandler.isSquareAttacked(ctz64(game.board.state.bitboards(activeColour, Piece::King)),
+                                                           !activeColour);
         return inCheck ? (-MATESCORE + ply) : 0;
     }
 
@@ -136,8 +137,8 @@ int Engine::quiescence(int alpha, int beta, int ply) {
         return 0;
 
     Colour activeColour = (Colour)game.board.state.whiteToMove;
-    bool inCheck = game.attackHandler.isSquareAttacked(
-        ChessEngine::Utils::ctz64(game.board.state.bitboards(activeColour, Piece::King)), invertColour(activeColour));
+    bool inCheck = game.attackHandler.isSquareAttacked(ctz64(game.board.state.bitboards(activeColour, Piece::King)),
+                                                       !activeColour);
 
     if (!inCheck) {
         int standPat = game.board.state.whiteToMove ? game.board.eval : -game.board.eval;

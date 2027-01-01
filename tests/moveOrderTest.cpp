@@ -1,6 +1,6 @@
-#include <board.h>
 #include <gtest/gtest.h>
-#include <moveGenerator.h>
+
+#include "core/move.h"
 
 TEST(MoveOrderTest, checkBestMove) {
     MoveList moves = {};
