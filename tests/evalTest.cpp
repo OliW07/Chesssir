@@ -1,6 +1,10 @@
 #include <gtest/gtest.h>
 
+#include <iostream>
 #include <spanstream>
+#include <string>
+#include <string_view>
+#include <vector>
 
 #include "board/board.h"
 #include "core/types.h"

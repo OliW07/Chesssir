@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+
 #include "board/attacks.h"
 #include "core/move.h"
 #include "core/types.h"

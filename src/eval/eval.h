@@ -1,5 +1,8 @@
 #pragma once
 
+#include <array>
+#include <cstdint>
+
 #include "board/board.h"
 #include "core/geometery.h"
 #include "core/types.h"

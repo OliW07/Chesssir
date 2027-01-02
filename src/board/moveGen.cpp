@@ -1,6 +1,8 @@
 #include "board/moveGen.h"
 
 #include <bit>
+#include <cstdint>
+#include <stdexcept>
 
 #include "board/board.h"
 #include "eval/eval.h"

@@ -1,6 +1,10 @@
 #include <gtest/gtest.h>
 
+#include <cstdint>
 #include <spanstream>
+#include <string>
+#include <string_view>
+#include <vector>
 
 #include "board/board.h"
 #include "core/zobrist.h"

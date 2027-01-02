@@ -1,5 +1,7 @@
 #include "search/transpositionTable.h"
 
+#include <cstdint>
+
 uint16_t packMove(const Move& m) {
     return (uint16_t)m.from | ((uint16_t)m.to << 6) | ((uint16_t)m.promotionPiece << 12) | ((uint16_t)m.nullMove << 15);
 }

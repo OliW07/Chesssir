@@ -1,5 +1,11 @@
 #pragma once
 
+#include <algorithm>
+#include <array>
+#include <cassert>
+#include <cstdint>
+#include <iterator>
+
 #include "core/bitboard.h"
 #include "core/types.h"
 #include "include/enumArray.h"

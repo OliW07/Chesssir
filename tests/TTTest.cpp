@@ -1,4 +1,7 @@
 #include <gtest/gtest.h>
+
+#include <cstdint>
+
 #include "search/transpositionTable.h"
 
 class TTTest : public ::testing::Test {

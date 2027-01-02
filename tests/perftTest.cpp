@@ -1,6 +1,8 @@
 #include <gtest/gtest.h>
 
+#include <cstdint>
 #include <iostream>
+#include <string_view>
 
 #include "board/board.h"
 #include "core/types.h"

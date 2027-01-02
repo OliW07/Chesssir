@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <bit>
 #include <cstdint>
+#include <string_view>
+#include <type_traits>
 
 #include "core/types.h"
 #include "core/zobrist.h"

@@ -1,4 +1,5 @@
 #include <cstdint>
+#include <stdexcept>
 
 #include "board/board.h"
 #include "core/geometery.h"

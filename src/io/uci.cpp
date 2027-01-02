@@ -1,10 +1,13 @@
 #include "io/uci.h"
 
 #include <chrono>
+#include <cstdint>
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <thread>
+#include <vector>
 
 #include "board/board.h"
 #include "board/moveGen.h"

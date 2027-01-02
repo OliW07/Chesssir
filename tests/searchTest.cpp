@@ -1,5 +1,9 @@
 #include <gtest/gtest.h>
 
+#include <iostream>
+#include <string>
+#include <string_view>
+
 #include "board/board.h"
 #include "notation/notation.h"
 #include "search/engine.h"

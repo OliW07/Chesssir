@@ -1,5 +1,6 @@
 #include "core/zobrist.h"
 
+#include <cstdint>
 #include <random>
 
 #include "board/board.h"

@@ -1,7 +1,10 @@
 #include "notation/fen.h"
 
 #include <cctype>
+#include <cstdint>
 #include <spanstream>
+#include <string>
+#include <string_view>
 
 #include "core/types.h"
 #include "notation/notation.h"

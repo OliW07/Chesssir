@@ -1,8 +1,10 @@
 #pragma once
 
+#include <algorithm>
 #include <bitset>
 #include <cstdint>
 #include <iostream>
+#include <string>
 
 #include "board/state.h"
 

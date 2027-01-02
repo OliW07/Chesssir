@@ -1,7 +1,11 @@
 #pragma once
 
+#include <chrono>
+#include <cstdint>
 #include <filesystem>
 #include <mutex>
+#include <string>
+#include <utility>
 
 #include "core/move.h"
 #include "include/enumArray.h"
