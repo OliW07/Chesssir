@@ -35,6 +35,8 @@ src/io/log.cpp
 src/io/uci.cpp
 
 src/notation/fen.cpp
+
+tools/perft.cpp
 )
 
 target_compile_definitions(core PUBLIC 
