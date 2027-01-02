@@ -6,6 +6,8 @@
 
 class Board;
 class Game;
+
+// TODO not sure if this should actually be a class...
 class MoveGenerator {
     private:
     Game& game;
@@ -13,10 +15,13 @@ class MoveGenerator {
     public:
     MoveGenerator(Game& gameParam) : game(gameParam) {}
 
-    uint64_t getPseudoLegalMoves(Square square);
-    uint64_t applyLegalMoveValidation(const Square square, uint64_t moves);
-    uint64_t getLegalMoves(const Square square);
-    uint64_t getPromotionMoves(const Square square);
+    uint64_t getPseudoLegalMoves(Square square) const;
+    uint64_t applyLegalMoveValidation(Square square, uint64_t moves) const;
+    uint64_t getLegalMoves(Square square) const;
+    uint64_t getPromotionMoves(Square square) const;
+
+    uint64_t pawnPushes(Colour colour, Square square) const;
+    uint64_t pawnPushes(Colour colour, uint64_t bitboard) const;
 
     MoveList getAllMoves() const;
     MoveList getAllCaptures() const;
