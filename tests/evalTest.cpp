@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <iostream>
-#include <spanstream>
+#include <sstream>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -28,7 +28,7 @@ TEST_P(EvalTestFixture, CheckDraws) {
 
     Game game;
 
-    std::ispanstream words(testCase.words);
+    std::istringstream words{std::string{testCase.words}};
     std::string word;
 
     MoveList moves;

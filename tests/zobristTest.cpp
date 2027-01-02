@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <cstdint>
-#include <spanstream>
+#include <sstream>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -27,7 +27,7 @@ TEST_P(GamePlayTestFixture, CheckZobristHash) {
     uint64_t startingHash = game.board.state.zhash;
 
     MoveList moves;
-    std::ispanstream words(testCase.moves);
+    std::istringstream words{std::string{testCase.moves}};
     std::string word;
 
     while (words >> word) {

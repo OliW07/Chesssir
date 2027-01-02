@@ -2,7 +2,7 @@
 
 #include <cctype>
 #include <cstdint>
-#include <spanstream>
+#include <sstream>
 #include <string>
 #include <string_view>
 
@@ -50,7 +50,7 @@ void parseFenString(std::string_view fen, BoardState& state) {
 
     // Parse game data from the end of FEN string
 
-    std::ispanstream tokens(fen);
+    std::istringstream tokens{std::string{fen}};
     std::string token;
 
     tokens >> token;
